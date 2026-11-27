@@ -1,12 +1,17 @@
 import random
 import unittest
 
-from partie2.src.engine import create_population, play_round, simulate
+from partie2.src.engine import (
+    _reset_memories,
+    create_population,
+    form_pairs,
+    play_round,
+    simulate,
+)
 from partie2.src.experiments import run_repeated_experiment
-from partie2.src.models import Agent, Color
+from partie2.src.models import Agent, Color, EnvironmentModifications, Observation
 from partie2.src.rules import (
     AnnealedMajorityRule,
-    RuleContext,
     SimpleMajorityRule,
     WinStayLoseShiftRule,
 )
@@ -25,7 +30,9 @@ class FlipColorRule:
 
 
 class AlwaysRedRule:
-    def choose_next_color(self, _context):
+    def choose_next_color(self, context):
+        if context.agent.agent_id < 0:
+            raise ValueError("L'identifiant de l'agent doit être non négatif.")
         return Color.RED
 
 
@@ -153,6 +160,91 @@ class EngineTests(unittest.TestCase):
             simulate(2, KeepColorRule(), max_rounds=-1, seed=1)
         with self.assertRaises(ValueError):
             simulate(2, KeepColorRule(), max_rounds=5, seed=1, type_count=3)
+
+    def test_stubborn_agents_keep_their_initial_color(self):
+        modifications = EnvironmentModifications(stubborn_fraction=0.5)
+        agents = create_population(
+            4,
+            random.Random(17),
+            modifications=modifications,
+            stubborn_rng=random.Random(23),
+        )
+        initial_colors = {
+            agent.agent_id: agent.color for agent in agents if agent.stubborn
+        }
+
+        play_round(agents, AlwaysRedRule(), random.Random(3))
+
+        self.assertEqual(len(initial_colors), 2)
+        for agent in agents:
+            if agent.stubborn:
+                self.assertEqual(agent.color, initial_colors[agent.agent_id])
+            else:
+                self.assertEqual(agent.color, Color.RED)
+
+    def test_periodic_memory_reset_clears_personal_and_shared_counters(self):
+        agents = create_population(4, random.Random(17), type_count=2)
+        agents[0].record_observation(
+            Observation(Color.RED, Color.BLUE, -1)
+        )
+
+        _reset_memories(agents)
+
+        self.assertEqual(agents[0].memory, [])
+        self.assertEqual(agents[0].partner_color_counts[Color.BLUE], 0)
+        self.assertEqual(
+            agents[2].type_memory.partner_color_counts[Color.BLUE],
+            0,
+        )
+
+    def test_neighborhood_pairs_use_only_free_orthogonal_neighbors(self):
+        agents = create_population(9, random.Random(17))
+
+        pairs = form_pairs(agents, random.Random(11), neighborhood=True)
+        paired = [agent for pair in pairs for agent in pair]
+
+        self.assertEqual(len(paired), len(set(paired)))
+        for first, second in pairs:
+            first_row, first_column = divmod(first, 3)
+            second_row, second_column = divmod(second, 3)
+            self.assertEqual(
+                abs(first_row - second_row) + abs(first_column - second_column),
+                1,
+            )
+
+    def test_unmatched_neighborhood_agents_do_not_update(self):
+        agents = create_population(9, random.Random(17))
+        for agent in agents:
+            agent.color = Color.BLUE
+        pairs = form_pairs(agents, random.Random(11), neighborhood=True)
+        unmatched = set(range(len(agents))) - {
+            index for pair in pairs for index in pair
+        }
+
+        play_round(
+            agents,
+            AlwaysRedRule(),
+            random.Random(11),
+            neighborhood=True,
+        )
+
+        self.assertTrue(unmatched)
+        for index in unmatched:
+            self.assertEqual(agents[index].color, Color.BLUE)
+
+    def test_asymmetric_payoffs_depend_on_agent_preference(self):
+        agents = create_population(
+            2,
+            random.Random(17),
+            modifications=EnvironmentModifications(asymmetric_payoffs=True),
+        )
+        for agent in agents:
+            agent.color = Color.RED
+
+        play_round(agents, KeepColorRule(), random.Random(3))
+
+        self.assertEqual(agents[0].memory[0].reward, 2)
+        self.assertEqual(agents[1].memory[0].reward, 1)
 
 
 if __name__ == "__main__":

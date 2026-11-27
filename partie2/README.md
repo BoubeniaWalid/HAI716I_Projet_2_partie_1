@@ -7,9 +7,10 @@ Git. La partie 1 reste à la racine du dépôt.
 
 Le projet simulera une population d'agents qui choisissent entre deux couleurs,
 se rencontrent par paires et adaptent leur choix selon une règle de mise à jour.
-Cette version implémente uniquement l'étape 1 : majorité simple et plus forte
-récompense cumulée, les deux autres règles du cours et deux règles nouvelles :
-gagnant reste/perdant change et majorité avec exploration décroissante.
+Le jeu de base compare les quatre règles du cours et deux règles
+supplémentaires : gagnant reste/perdant change et majorité avec exploration
+décroissante. L'étape 3 permet aussi de tester séparément les quatre
+modifications de l'environnement décrites dans le sujet.
 
 Les agents sont appariés aléatoirement à chaque tour. Si la population est
 impaire, un agent ne joue pas ce tour mais peut toujours appliquer sa règle à
@@ -55,6 +56,22 @@ python -m partie2.src.main --population 100 --max-rounds 1000 --runs 100 --seed 
 
 Le programme affiche la proportion de convergences, le nombre moyen de tours
 avant convergence, la couleur finale et les parties qui n'ont pas convergé.
+
+## Étape 3 : modifications de l'environnement
+
+Le script dédié compare chaque modification à son jeu de base avec les mêmes
+graines :
+
+```bash
+python -m partie2.src.step3 --population 100 --max-rounds 500 --runs 100 --seed 42
+```
+
+Il teste séparément 10 % d'agents têtus, une remise à zéro de la mémoire tous
+les 20 tours, des rencontres entre voisins orthogonaux sur une grille carrée, et
+des préférences rouge/bleu équilibrées avec récompenses de +2 pour sa couleur
+préférée, +1 pour l'autre couleur assortie et -1 en cas de désaccord. La dernière
+modification utilise la règle de récompense cumulée ; les trois premières
+utilisent la majorité simple.
 
 Lancer les tests depuis la racine du dépôt :
 

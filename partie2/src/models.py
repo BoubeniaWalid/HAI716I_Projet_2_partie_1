@@ -30,6 +30,11 @@ class AgentTypeMemory:
         default_factory=lambda: {Color.RED: 0, Color.BLUE: 0}
     )
 
+    def reset(self) -> None:
+        for color in Color:
+            self.partner_color_counts[color] = 0
+            self.successful_color_counts[color] = 0
+
 
 @dataclass
 class Agent:
@@ -48,6 +53,8 @@ class Agent:
     cumulative_reward_by_color: dict[Color, int] = field(
         default_factory=lambda: {Color.RED: 0, Color.BLUE: 0}
     )
+    stubborn: bool = False
+    preferred_color: Optional[Color] = None
 
     def record_observation(self, observation: Observation) -> None:
         self.memory.append(observation)
@@ -59,6 +66,30 @@ class Agent:
 
     def record_success(self) -> None:
         self.type_memory.successful_color_counts[self.color] += 1
+
+    def reset_memory(self) -> None:
+        self.memory.clear()
+        for color in Color:
+            self.partner_color_counts[color] = 0
+            self.cumulative_reward_by_color[color] = 0
+        self.observed_this_round = False
+
+
+@dataclass(frozen=True)
+class EnvironmentModifications:
+    stubborn_fraction: float = 0.0
+    memory_reset_interval: Optional[int] = None
+    neighborhood: bool = False
+    asymmetric_payoffs: bool = False
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.stubborn_fraction <= 1.0:
+            raise ValueError("stubborn_fraction doit être compris entre 0 et 1.")
+        if (
+            self.memory_reset_interval is not None
+            and self.memory_reset_interval < 1
+        ):
+            raise ValueError("memory_reset_interval doit être positif.")
 
 
 @dataclass(frozen=True)

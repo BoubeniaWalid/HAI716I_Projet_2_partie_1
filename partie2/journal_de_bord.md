@@ -47,6 +47,79 @@ de chaque couleur devrait donc rester constant. Pour la majorité avec
 exploration, l'exploration devrait parfois accélérer un changement de convention,
 mais pourrait retarder la convergence avant de s'éteindre.
 
+## Étape 3 : prédictions écrites avant les simulations
+
+Les quatre modifications seront testées séparément, sans les cumuler, sur une
+population de 100 agents pendant au plus 500 tours et 100 graines (42 à 141).
+Chaque variante sera comparée à sa règle de base avec les mêmes graines :
+majorité simple pour les trois premières modifications, récompense cumulée pour
+les gains asymétriques.
+
+1. **Têtus** : 10 % des agents choisis au hasard ne changeront jamais de couleur.
+   Je prévois une convergence moins fréquente si les agents têtus maintiennent
+   des couleurs opposées ; ils pourraient aussi ancrer une convention si leur
+   couleur est déjà majoritaire.
+2. **Mémoire** : toutes les mémoires seront remises à zéro avant chaque
+   vingtième tour. Je prévois une convergence moins stable ou plus lente, car
+   les agents perdront leur historique avant d'avoir accumulé une majorité
+   durable.
+3. **Voisinage** : les 100 agents occuperont une grille 10 x 10 sans
+   raccordement des bords ; les rencontres ne pourront avoir lieu qu'entre
+   voisins orthogonaux encore libres. Je prévois des conventions locales et
+   moins d'accords globaux que dans les rencontres aléatoires.
+4. **Gains asymétriques** : la moitié des agents préférera le rouge, l'autre
+   moitié le bleu. Une rencontre assortie rapportera +2 à un agent portant sa
+   couleur préférée et +1 sinon ; un désaccord rapportera -1. Je prévois deux
+   équilibres stables, mais une convergence globale moins fréquente si les
+   préférences maintiennent les deux conventions.
+
+## Étape 3 : résultats et comparaison
+
+Commande exécutée depuis la racine du dépôt :
+
+```bash
+python -m partie2.src.step3 --population 100 --max-rounds 500 --runs 100 --seed 42
+```
+
+Les graines sont 42 à 141 incluses. Le temps moyen est calculé uniquement sur
+les simulations qui convergent ; les résultats de base sont identiques dans
+chaque comparaison, car les mêmes graines sont utilisées.
+
+| Modification | Convergences : base → modifiée | Rouge / bleu parmi les convergences | Tours moyens : base → modifiée |
+|---|---:|---:|---:|
+| Têtus (10 %) | 100/100 → 0/100 | 57/43 → 0/0 | 27,12 → n/a |
+| Mémoire remise à zéro tous les 20 tours | 100/100 → 100/100 | 57/43 → 55/45 | 27,12 → 24,42 |
+| Voisinage orthogonal sur grille 10 x 10 | 100/100 → 1/100 | 57/43 → 1/0 | 27,12 → 113,00 |
+| Gains asymétriques | 100/100 → 97/100 | 57/43 → 51/46 | 27,12 → 68,35 |
+
+**Têtus.** La prédiction est confirmée, et l'effet est plus fort qu'une simple
+baisse de fréquence : aucune simulation ne converge. Dans les 100 graines, les
+10 agents têtus comprennent toujours au moins un rouge et un bleu au départ
+(494 rouges et 506 bleus au total parmi les têtus). Comme ils ne changent jamais
+de couleur, ces deux couleurs restent présentes et l'accord global est
+impossible.
+
+**Mémoire.** La prédiction d'une convergence moins fréquente ou plus lente
+n'est pas confirmée : les 100 simulations convergent, en 24,42 tours en moyenne
+contre 27,12 pour la base. Dans cet échantillon, effacer l'historique ancien a
+pu réduire l'influence d'observations devenues moins représentatives et laisser
+plus de poids aux rencontres récentes. L'effet observé est modeste et ne prouve
+pas que les remises à zéro accélèrent toujours la convergence.
+
+**Voisinage.** La prédiction est confirmée : une seule simulation sur 100
+converge, après 113 tours, tandis que les 99 autres restent non convergées à la
+limite de 500 tours. Les interactions locales entretiennent des groupes de
+couleurs différentes ; sans rencontres à distance, la majorité simple propage
+difficilement une convention à toute la grille.
+
+**Gains asymétriques.** La prédiction d'une convergence moins fréquente et plus
+lente est confirmée : 97 simulations convergent, contre 100 en base, et prennent
+68,35 tours en moyenne, contre 27,12. Les préférences sont équilibrées (50
+agents par couleur préférée) ; les résultats finaux des simulations convergées
+restent relativement proches (51 rouges, 46 bleues). La récompense cumulée doit
+composer avec les intérêts différents des agents, ce qui ralentit la
+coordination sans empêcher systématiquement l'accord.
+
 ## Résultats
 
 Commande reproductible, depuis la racine du dépôt :

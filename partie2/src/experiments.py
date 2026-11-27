@@ -3,7 +3,7 @@
 from collections.abc import Callable
 
 from .engine import simulate
-from .models import SimulationResult
+from .models import EnvironmentModifications, SimulationResult
 from .rules import UpdateRule
 
 
@@ -15,6 +15,7 @@ def run_repeated_experiment(
     runs: int,
     base_seed: int,
     type_count: int = 2,
+    modifications: EnvironmentModifications = EnvironmentModifications(),
 ) -> list[SimulationResult]:
     """Lance plusieurs simulations avec des graines reproductibles."""
     if runs < 1:
@@ -27,6 +28,7 @@ def run_repeated_experiment(
             max_rounds=max_rounds,
             seed=base_seed + run_index,
             type_count=type_count,
+            modifications=modifications,
         )
         for run_index in range(runs)
     ]
