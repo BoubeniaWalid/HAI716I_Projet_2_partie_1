@@ -11,6 +11,8 @@ from .rules import (
     SimpleMajorityRule,
     SuccessCommunicationRule,
     UpdateRule,
+    WinStayLoseShiftRule,
+    AnnealedMajorityRule,
 )
 
 
@@ -61,6 +63,8 @@ def main() -> None:
         "majorite-par-type": MajorityByTypeRule,
         "communication-succes": SuccessCommunicationRule,
         "recompense-cumulee": CumulativeRewardRule,
+        "gagnant-reste-perdant-change": WinStayLoseShiftRule,
+        "majorite-exploration-decrescente": AnnealedMajorityRule,
     }
     for name, rule_factory in rules.items():
         results = run_repeated_experiment(

@@ -8,7 +8,8 @@ Git. La partie 1 reste à la racine du dépôt.
 Le projet simulera une population d'agents qui choisissent entre deux couleurs,
 se rencontrent par paires et adaptent leur choix selon une règle de mise à jour.
 Cette version implémente uniquement l'étape 1 : majorité simple et plus forte
-récompense cumulée, ainsi que les deux autres règles du cours.
+récompense cumulée, les deux autres règles du cours et deux règles nouvelles :
+gagnant reste/perdant change et majorité avec exploration décroissante.
 
 Les agents sont appariés aléatoirement à chaque tour. Si la population est
 impaire, un agent ne joue pas ce tour mais peut toujours appliquer sa règle à
@@ -23,6 +24,13 @@ observations partagées au sein du type. La règle de communication partage avec
 le même groupe les couleurs qui ont produit un succès ; elle choisit celle qui
 a été signalée le plus souvent. En cas d'égalité, l'agent garde sa couleur.
 
+La règle gagnant reste/perdant change ne réagit qu'à la rencontre du tour :
+l'agent garde sa couleur après un succès et la change après un échec. La
+majorité avec exploration suit la majorité simple, mais choisit parfois une
+couleur au hasard. Sa probabilité d'exploration part de 0,2 et diminue
+linéairement jusqu'à zéro après 50 tours. Le hasard utilise la graine de la
+simulation.
+
 Avec ces gains symétriques, la différence entre les récompenses cumulées des
 deux couleurs correspond à la différence entre leurs nombres d'observations.
 Les deux règles peuvent donc prendre les mêmes décisions ; c'est un point à
@@ -31,7 +39,7 @@ signaler dans l'analyse plutôt qu'une différence artificielle dans le code.
 ## Organisation
 
 - `src/models.py` : couleurs, observations, agents et résultats.
-- `src/rules.py` : les quatre règles de mise à jour.
+- `src/rules.py` : les quatre règles du cours et les deux nouvelles règles.
 - `src/engine.py` : création de la population, rencontres et simulation.
 - `src/experiments.py` : répétitions reproductibles et comparaison des règles.
 - `src/main.py` : point d'entrée en ligne de commande et résumé des mesures.

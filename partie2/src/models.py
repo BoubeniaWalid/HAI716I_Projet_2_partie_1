@@ -39,6 +39,8 @@ class Agent:
     color: Color
     type_id: int = 0
     memory: list[Observation] = field(default_factory=list)
+    rounds_elapsed: int = 0
+    observed_this_round: bool = False
     type_memory: AgentTypeMemory = field(default_factory=AgentTypeMemory)
     partner_color_counts: dict[Color, int] = field(
         default_factory=lambda: {Color.RED: 0, Color.BLUE: 0}

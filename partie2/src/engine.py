@@ -4,7 +4,7 @@ import random
 from collections.abc import Sequence
 
 from .models import Agent, AgentTypeMemory, Color, Observation, SimulationResult
-from .rules import UpdateRule
+from .rules import RuleContext, UpdateRule
 
 
 def create_population(
@@ -55,12 +55,17 @@ def play_round(
         )
 
     for agent, observations in zip(agents, new_observations):
+        agent.rounds_elapsed += 1
+        agent.observed_this_round = bool(observations)
         for observation in observations:
             agent.record_observation(observation)
             if observation.reward == 1:
                 agent.record_success()
 
-    next_colors = [rule.choose_next_color(agent) for agent in agents]
+    next_colors = [
+        rule.choose_next_color(RuleContext(agent, rng))
+        for agent in agents
+    ]
     for agent, next_color in zip(agents, next_colors):
         agent.color = next_color
 
