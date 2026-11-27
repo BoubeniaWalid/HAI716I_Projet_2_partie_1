@@ -1,6 +1,7 @@
 # Tournoi du dilemme du prisonnier itéré
 
-Projet HAI716I - Projet 2, partie 1.
+Projet HAI716I - Projet 2, partie 1. Le code de la partie 1 reste à la racine
+du dépôt.
 
 ## Structure
 
@@ -47,4 +48,10 @@ python -m unittest discover -s tests -v
 
 Le journal existe aussi en version LaTeX dans
 `journal_de_bord.pdf`. 
+
+## Projet 2, partie 2
+
+La partie 2 est séparée dans le dossier [`partie2/`](partie2/). Elle porte sur
+le sujet B, le jeu du tee-shirt. Son code, ses tests, son README et son journal
+de bord sont distincts de ceux de la partie 1.
 
