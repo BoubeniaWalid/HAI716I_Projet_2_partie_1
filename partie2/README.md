@@ -46,6 +46,8 @@ signaler dans l'analyse plutôt qu'une différence artificielle dans le code.
 - `src/main.py` : point d'entrée en ligne de commande et résumé des mesures.
 - `tests/` : tests de la partie 2.
 - `journal_de_bord.md` : protocole, prédictions, résultats et démarche.
+- `projet2Part2` : rapport LaTeX avec emplacements pour les captures d'écran.
+
 
 Depuis la racine du dépôt, lancer 100 simulations par règle (graines 42 à 141),
 avec une population de 100 agents et deux types :

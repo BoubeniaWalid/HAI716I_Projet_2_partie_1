@@ -181,7 +181,3 @@ toutefois plus sûrement que la majorité par type (932/1 000) et la communicati
 sur succès (654/1 000), dont les groupes peuvent rester sur des couleurs
 différentes. Les couleurs finales restent proches de l'équilibre (512 rouges,
 488 bleues) ; aucune couleur ne semble avantagée.
-
-## Impasses et changements
-
-Consigner les problèmes rencontrés et les changements apportés.
